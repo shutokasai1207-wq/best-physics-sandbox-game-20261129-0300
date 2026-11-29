@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Girder Grove — Physics Sandbox</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- Top HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <span id="hud-stage">Stage 1 · First Crossing</span>
+      <span id="hud-goal">Carry the cart to the flag</span>
+    </div>
+    <div class="hud-right">
+      <span id="hud-budget" title="Budget left">Budget <b>120</b></span>
+      <span id="hud-parts" title="Parts placed">Parts <b>0</b></span>
+      <span id="hud-timer" title="Time">⏱ 0:00</span>
+      <span id="hud-score" title="Score">Score <b>0</b></span>
+    </div>
+  </div>
+
+  <!-- Build toolbar -->
+  <div id="toolbar" class="hidden">
+    <div class="tb-title">BUILD</div>
+    <button class="tool" data-tool="wood" data-key="1" title="Wood beam — cheap, bends and snaps (1)">
+      <span class="tool-icon wood"></span><span class="tool-name">Wood beam</span><span class="tool-cost">10</span>
+    </button>
+    <button class="tool" data-tool="iron" data-key="2" title="Iron girder — strong and heavy (2)">
+      <span class="tool-icon iron"></span><span class="tool-name">Iron girder</span><span class="tool-cost">25</span>
+    </button>
+    <button class="tool" data-tool="rope" data-key="3" title="Rope — pulls only, never pushes (3)">
+      <span class="tool-icon rope"></span><span class="tool-name">Rope</span><span class="tool-cost">5</span>
+    </button>
+    <button class="tool" data-tool="spring" data-key="4" title="Spring — stretchy, bouncy (4)">
+      <span class="tool-icon spring"></span><span class="tool-name">Spring</span><span class="tool-cost">12</span>
+    </button>
+    <button class="tool" data-tool="wheel" data-key="5" title="Wheel — rolls, great for carts (5)">
+      <span class="tool-icon wheel"></span><span class="tool-name">Wheel</span><span class="tool-cost">20</span>
+    </button>
+    <button class="tool" data-tool="balloon" data-key="6" title="Balloon — lifts things up (6)">
+      <span class="tool-icon balloon"></span><span class="tool-name">Balloon</span><span class="tool-cost">15</span>
+    </button>
+    <button class="tool" data-tool="thruster" data-key="7" title="Thruster — pushes, hold Space to run (7)">
+      <span class="tool-icon thruster"></span><span class="tool-name">Thruster</span><span class="tool-cost">30</span>
+    </button>
+    <button class="tool" data-tool="erase" data-key="8" title="Erase — right-click also erases (8)">
+      <span class="tool-icon erase"></span><span class="tool-name">Erase</span><span class="tool-cost">–</span>
+    </button>
+    <div class="tb-sep"></div>
+    <button id="btn-run" class="tb-action" title="Start / pause the simulation (Space)">▶ Run</button>
+    <button id="btn-reset" class="tb-action" title="Restart the stage (R)">↺ Reset</button>
+    <button id="btn-wind" class="tb-action" title="Blow a gust of wind (W)">🌬 Wind</button>
+    <button id="btn-quake" class="tb-action" title="Shake the ground (Q)">🫨 Quake</button>
+    <button id="btn-ball" class="tb-action" title="Drop a heavy iron ball (B)">● Iron ball</button>
+    <button id="btn-sandbox" class="tb-action" title="Switch to free sandbox mode">⛺ Sandbox</button>
+    <button id="btn-menu" class="tb-action" title="Back to title">☰ Menu</button>
+  </div>
+
+  <div id="hint" class="hidden">Drag to place · Right-click to erase · Space to run · R to reset</div>
+
+  <!-- Title screen -->
+  <div id="title-screen" class="overlay">
+    <div class="panel title-panel">
+      <div class="game-logo">🌳 GIRDER GROVE 🌳</div>
+      <div class="game-tag">a wobbly physics sandbox</div>
+      <p class="game-blurb">
+        Build bridges, towers and flying machines from wood, iron, rope and
+        balloons — then watch gravity, wind and earthquakes test them.
+        Five challenges, one grove, endless collapse.
+      </p>
+      <div class="title-buttons">
+        <button id="btn-play" class="big-btn">▶ Play challenges</button>
+        <button id="btn-free" class="big-btn secondary">⛺ Free sandbox</button>
+      </div>
+      <div class="howto">
+        <b>How to play</b>
+        <span>1–8 select a part · drag to place beams &amp; ropes · right-click erases</span>
+        <span>Space runs the simulation · R restarts · G flips gravity · W blows wind</span>
+        <span>Carry the cargo to the flag, raise the tower, survive the quake.</span>
+      </div>
+      <div class="title-foot">Original game · canvas 2D · no libraries · sounds synthesized live</div>
+    </div>
+  </div>
+
+  <!-- Pause overlay -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-title">⏸ Paused</div>
+      <p>Take a breath. The grove will wait.</p>
+      <button id="btn-resume" class="big-btn">▶ Resume</button>
+      <button id="btn-quit-pause" class="big-btn secondary">☰ Main menu</button>
+    </div>
+  </div>
+
+  <!-- Stage clear overlay -->
+  <div id="clear-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-title">★ STAGE CLEAR ★</div>
+      <div id="clear-stars" class="stars">★★★</div>
+      <p id="clear-text">The cargo reached the flag!</p>
+      <div id="clear-score" class="score-line">Score +1000</div>
+      <button id="btn-next" class="big-btn">Next stage ▶</button>
+      <button id="btn-replay-clear" class="big-btn secondary">↺ Replay</button>
+      <button id="btn-menu-clear" class="big-btn secondary">☰ Main menu</button>
+    </div>
+  </div>
+
+  <!-- Game over overlay -->
+  <div id="over-screen" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-title">💥 It all came down…</div>
+      <p id="over-text">The cargo fell. Rebuild it stronger!</p>
+      <button id="btn-retry" class="big-btn">↺ Try again (R)</button>
+      <button id="btn-menu-over" class="big-btn secondary">☰ Main menu</button>
+    </div>
+  </div>
+
+  <!-- Stage intro toast -->
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="src/physics.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/levels.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
